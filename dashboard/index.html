@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Air Quality & Pollution Monitoring Dashboard</title>
+<style>
+  :root {
+    --bg: #0B1210;
+    --panel: #121C19;
+    --panel-border: #223028;
+    --text-primary: #EAF2EC;
+    --text-muted: #7C9485;
+    --good: #4ADE80;
+    --moderate: #FACC15;
+    --poor: #FB923C;
+    --hazardous: #F87171;
+    --accent: #2DD4BF;
+    --mono: "JetBrains Mono", "Courier New", monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: radial-gradient(ellipse at top, #142019 0%, #0B1210 60%);
+    color: var(--text-primary);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    min-height: 100vh;
+    padding: 24px;
+  }
+
+  .wrap { max-width: 1100px; margin: 0 auto; }
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 28px;
+    border-bottom: 1px solid var(--panel-border);
+    padding-bottom: 20px;
+  }
+
+  .title-block .eyebrow {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .title-block h1 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .title-block p {
+    margin: 6px 0 0;
+    color: var(--text-muted);
+    font-size: 14px;
+  }
+
+  .status-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 999px;
+    padding: 8px 16px;
+    font-family: var(--mono);
+    font-size: 13px;
+  }
+
+  .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--good);
+    box-shadow: 0 0 8px var(--good);
+    animation: pulse 1.8s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  @media (max-width: 800px) {
+    .grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 14px;
+    padding: 18px 20px;
+  }
+
+  .card .label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+
+  .card .value {
+    font-size: 30px;
+    font-weight: 700;
+    font-family: var(--mono);
+  }
+
+  .card .unit {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+
+  .status-card {
+    grid-column: span 4;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 24px;
+    transition: border-color 0.4s ease, background 0.4s ease;
+  }
+
+  @media (max-width: 800px) { .status-card { grid-column: span 2; } }
+
+  .status-card .status-text { font-size: 15px; color: var(--text-muted); }
+  .status-card .status-category {
+    font-size: 38px;
+    font-weight: 800;
+    font-family: var(--mono);
+    letter-spacing: -0.02em;
+  }
+
+  .alert-banner {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    background: rgba(248, 113, 113, 0.12);
+    border: 1px solid var(--hazardous);
+    color: var(--hazardous);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-family: var(--mono);
+    font-size: 13px;
+    margin-bottom: 20px;
+  }
+
+  .alert-banner.show { display: flex; }
+
+  .panels {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 16px;
+  }
+
+  @media (max-width: 800px) { .panels { grid-template-columns: 1fr; } }
+
+  .panel-card {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 14px;
+    padding: 20px;
+  }
+
+  .panel-card h2 {
+    margin: 0 0 14px;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    font-family: var(--mono);
+  }
+
+  #chart { width: 100%; height: 220px; display: block; }
+
+  .legend {
+    display: flex;
+    gap: 16px;
+    margin-top: 12px;
+    font-size: 12px;
+    color: var(--text-muted);
+    flex-wrap: wrap;
+  }
+
+  .legend span { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 10px; height: 10px; border-radius: 2px; }
+
+  .log {
+    font-family: var(--mono);
+    font-size: 12px;
+    max-height: 220px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 6px;
+    padding-right: 4px;
+  }
+
+  .log::-webkit-scrollbar { width: 6px; }
+  .log::-webkit-scrollbar-thumb { background: var(--panel-border); border-radius: 4px; }
+
+  .log-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.02);
+  }
+
+  .badge {
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-weight: 700;
+  }
+
+  .controls {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+  }
+
+  .controls button {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    color: var(--text-primary);
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 10px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: border-color 0.2s ease;
+  }
+
+  .controls button:hover { border-color: var(--accent); }
+  .controls button.active { border-color: var(--accent); color: var(--accent); }
+
+  footer {
+    margin-top: 28px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-family: var(--mono);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="title-block">
+      <div class="eyebrow">Live Environmental Telemetry</div>
+      <h1>Air Quality & Pollution Monitoring</h1>
+      <p>Virtual sensor feed &mdash; MQ135 gas index, temperature, humidity</p>
+    </div>
+    <div class="status-pill"><span class="dot"></span> LIVE SIMULATION</div>
+  </header>
+
+  <div class="alert-banner" id="alertBanner">⚠ ALERT — Pollution level has crossed the safe threshold</div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="label">MQ135 Gas Index</div>
+      <div class="value" id="mq135Val">--</div>
+    </div>
+    <div class="card">
+      <div class="label">Temperature</div>
+      <div class="value" id="tempVal">-- <span class="unit">°C</span></div>
+    </div>
+    <div class="card">
+      <div class="label">Humidity</div>
+      <div class="value" id="humVal">-- <span class="unit">%</span></div>
+    </div>
+    <div class="card">
+      <div class="label">Readings Logged</div>
+      <div class="value" id="countVal">0</div>
+    </div>
+
+    <div class="card status-card" id="statusCard">
+      <div>
+        <div class="status-text">Current Air Quality Status</div>
+        <div class="status-category" id="statusCategory">GOOD</div>
+      </div>
+      <div class="status-text" id="statusMessage">Air quality is within safe limits.</div>
+    </div>
+  </div>
+
+  <div class="panels">
+    <div class="panel-card">
+      <h2>MQ135 Trend (last 40 readings)</h2>
+      <svg id="chart" viewBox="0 0 600 220" preserveAspectRatio="none"></svg>
+      <div class="legend">
+        <span><span class="sw" style="background:#4ADE80"></span>Good</span>
+        <span><span class="sw" style="background:#FACC15"></span>Moderate</span>
+        <span><span class="sw" style="background:#FB923C"></span>Poor</span>
+        <span><span class="sw" style="background:#F87171"></span>Hazardous</span>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <h2>Recent Log</h2>
+      <div class="log" id="logList"></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button data-scenario="normal" class="active">Normal Air</button>
+    <button data-scenario="moderate">Moderate Pollution</button>
+    <button data-scenario="smoke_leak">Smoke / Gas Leak</button>
+    <button data-scenario="hazardous">Hazardous</button>
+  </div>
+
+  <footer>Mentored by Umesh Yadav sir &middot; Simulated data, updates every 2s &middot; Thresholds: Good &lt;1200 · Moderate &lt;2000 · Poor &lt;3000 · Hazardous ≥3000</footer>
+</div>
+
+<script>
+  const THRESHOLDS = { moderate: 1200, poor: 2000, hazardous: 3000 };
+  const COLORS = { Good: "#4ADE80", Moderate: "#FACC15", Poor: "#FB923C", Hazardous: "#F87171" };
+  const SCENARIO_RANGES = {
+    normal: [300, 1100],
+    moderate: [1200, 1900],
+    smoke_leak: [2800, 3500],
+    hazardous: [3100, 4095],
+  };
+
+  let currentScenario = "normal";
+  let baseTemp = 27.0;
+  let baseHumidity = 55.0;
+  let readingCount = 0;
+  let history = [];
+
+  function classify(v) {
+    if (v < THRESHOLDS.moderate) return "Good";
+    if (v < THRESHOLDS.poor) return "Moderate";
+    if (v < THRESHOLDS.hazardous) return "Poor";
+    return "Hazardous";
+  }
+
+  function randomInRange([lo, hi]) {
+    return Math.floor(lo + Math.random() * (hi - lo));
+  }
+
+  function generateReading() {
+    const [lo, hi] = SCENARIO_RANGES[currentScenario];
+    const mq135 = randomInRange([lo, hi]);
+    baseTemp += (Math.random() - 0.5) * 0.4;
+    baseHumidity += (Math.random() - 0.5) * 1.0;
+    baseTemp = Math.max(18, Math.min(40, baseTemp));
+    baseHumidity = Math.max(20, Math.min(90, baseHumidity));
+    return {
+      mq135,
+      temp: +(baseTemp + (Math.random() - 0.5)).toFixed(1),
+      hum: +(baseHumidity + (Math.random() - 0.5) * 2).toFixed(1),
+      time: new Date().toLocaleTimeString(),
+    };
+  }
+
+  function updateDashboard(reading) {
+    const category = classify(reading.mq135);
+    readingCount++;
+
+    document.getElementById("mq135Val").textContent = reading.mq135;
+    document.getElementById("tempVal").innerHTML = `${reading.temp} <span class="unit">°C</span>`;
+    document.getElementById("humVal").innerHTML = `${reading.hum} <span class="unit">%</span>`;
+    document.getElementById("countVal").textContent = readingCount;
+
+    const statusCategory = document.getElementById("statusCategory");
+    statusCategory.textContent = category.toUpperCase();
+    statusCategory.style.color = COLORS[category];
+
+    const statusCard = document.getElementById("statusCard");
+    statusCard.style.borderColor = COLORS[category];
+
+    const messages = {
+      Good: "Air quality is within safe limits.",
+      Moderate: "Slightly elevated. Sensitive groups should take care.",
+      Poor: "Pollution above safe threshold. Ventilation recommended.",
+      Hazardous: "Critical pollution level. Immediate action recommended.",
+    };
+    document.getElementById("statusMessage").textContent = messages[category];
+
+    const alertBanner = document.getElementById("alertBanner");
+    if (category === "Poor" || category === "Hazardous") {
+      alertBanner.classList.add("show");
+      alertBanner.textContent = category === "Hazardous"
+        ? "⚠ CRITICAL ALERT — Hazardous air quality detected"
+        : "⚠ ALERT — Pollution level has crossed the safe threshold";
+    } else {
+      alertBanner.classList.remove("show");
+    }
+
+    history.push({ ...reading, category });
+    if (history.length > 40) history.shift();
+    drawChart();
+    addLogRow(reading, category);
+  }
+
+  function addLogRow(reading, category) {
+    const logList = document.getElementById("logList");
+    const row = document.createElement("div");
+    row.className = "log-row";
+    row.innerHTML = `
+      <span>${reading.time} &middot; MQ135 ${reading.mq135} &middot; ${reading.temp}°C / ${reading.hum}%</span>
+      <span class="badge" style="background:${COLORS[category]}22; color:${COLORS[category]}">${category}</span>
+    `;
+    logList.appendChild(row);
+    while (logList.children.length > 30) logList.removeChild(logList.firstChild);
+  }
+
+  function drawChart() {
+    const svg = document.getElementById("chart");
+    const w = 600, h = 220, maxVal = 4200;
+    const padding = 10;
+    if (history.length < 2) { svg.innerHTML = ""; return; }
+
+    const stepX = (w - padding * 2) / (40 - 1);
+    let points = history.map((r, i) => {
+      const x = padding + i * stepX;
+      const y = h - padding - (r.mq135 / maxVal) * (h - padding * 2);
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    }).join(" ");
+
+    function thresholdLine(val, color) {
+      const y = h - padding - (val / maxVal) * (h - padding * 2);
+      return `<line x1="0" y1="${y}" x2="${w}" y2="${y}" stroke="${color}" stroke-width="1" stroke-dasharray="4 4" opacity="0.5" />`;
+    }
+
+    svg.innerHTML = `
+      ${thresholdLine(THRESHOLDS.moderate, "#FACC15")}
+      ${thresholdLine(THRESHOLDS.poor, "#FB923C")}
+      ${thresholdLine(THRESHOLDS.hazardous, "#F87171")}
+      <polyline points="${points}" fill="none" stroke="#2DD4BF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+    `;
+  }
+
+  document.querySelectorAll(".controls button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".controls button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentScenario = btn.dataset.scenario;
+    });
+  });
+
+  updateDashboard(generateReading());
+  setInterval(() => updateDashboard(generateReading()), 2000);
+</script>
+</body>
+</html>

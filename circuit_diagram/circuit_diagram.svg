@@ -1,0 +1,38 @@
+<svg width="680" height="600" viewBox="0 0 680 600" xmlns="http://www.w3.org/2000/svg">
+<rect width="680" height="600" fill="#0B1210"/>
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M2 1L8 5L2 9" fill="none" stroke="#7C9485" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </marker>
+</defs>
+
+<rect x="240" y="220" width="200" height="160" rx="12" fill="#1A2622" stroke="#3A4A41" stroke-width="1"/>
+<text x="340" y="295" text-anchor="middle" fill="#EAF2EC" font-family="sans-serif" font-size="18" font-weight="600">ESP32</text>
+<text x="340" y="318" text-anchor="middle" fill="#7C9485" font-family="sans-serif" font-size="13">Dev board</text>
+
+<rect x="40" y="60" width="150" height="56" rx="8" fill="#16332C" stroke="#1D9E75" stroke-width="1"/>
+<text x="115" y="84" text-anchor="middle" fill="#9FE1CB" font-family="sans-serif" font-size="15" font-weight="600">MQ135</text>
+<text x="115" y="103" text-anchor="middle" fill="#5DCAA5" font-family="sans-serif" font-size="12">Air quality sensor</text>
+<text x="115" y="140" text-anchor="middle" fill="#7C9485" font-family="sans-serif" font-size="12">AO &#8594; GPIO 34</text>
+<path d="M115 116 L115 145 L240 250" fill="none" stroke="#7C9485" stroke-width="1" marker-end="url(#arrow)"/>
+
+<rect x="490" y="60" width="150" height="56" rx="8" fill="#16332C" stroke="#1D9E75" stroke-width="1"/>
+<text x="565" y="84" text-anchor="middle" fill="#9FE1CB" font-family="sans-serif" font-size="15" font-weight="600">DHT11 / DHT22</text>
+<text x="565" y="103" text-anchor="middle" fill="#5DCAA5" font-family="sans-serif" font-size="12">Temp + humidity</text>
+<text x="565" y="140" text-anchor="middle" fill="#7C9485" font-family="sans-serif" font-size="12">DATA &#8594; GPIO 4</text>
+<path d="M565 116 L565 145 L440 250" fill="none" stroke="#7C9485" stroke-width="1" marker-end="url(#arrow)"/>
+
+<rect x="40" y="420" width="150" height="56" rx="8" fill="#332016" stroke="#D85A30" stroke-width="1"/>
+<text x="115" y="444" text-anchor="middle" fill="#F0997B" font-family="sans-serif" font-size="15" font-weight="600">Buzzer</text>
+<text x="115" y="463" text-anchor="middle" fill="#D85A30" font-family="sans-serif" font-size="12">Alert sound</text>
+<text x="115" y="404" text-anchor="middle" fill="#7C9485" font-family="sans-serif" font-size="12">GPIO 25</text>
+<path d="M240 350 L115 420" fill="none" stroke="#7C9485" stroke-width="1" marker-end="url(#arrow)"/>
+
+<rect x="490" y="420" width="150" height="100" rx="8" fill="#332016" stroke="#D85A30" stroke-width="1"/>
+<text x="565" y="444" text-anchor="middle" fill="#F0997B" font-family="sans-serif" font-size="15" font-weight="600">LED indicators</text>
+<text x="565" y="464" text-anchor="middle" fill="#D85A30" font-family="sans-serif" font-size="12">Green / Yellow / Red</text>
+<text x="565" y="483" text-anchor="middle" fill="#7C9485" font-family="sans-serif" font-size="12">GPIO 26 / 27 / 14</text>
+<path d="M440 350 L490 460" fill="none" stroke="#7C9485" stroke-width="1" marker-end="url(#arrow)"/>
+
+<text x="340" y="560" text-anchor="middle" fill="#7C9485" font-family="sans-serif" font-size="13">Power: 5V supply &#8594; VIN, GND shared across all components</text>
+</svg>

@@ -1,0 +1,26 @@
+=======================================================
+AIR QUALITY & POLLUTION MONITORING REPORT
+=======================================================
+Generated on : 2026-06-27 14:31:54
+Total readings logged : 52
+
+-- Summary --
+Average MQ135 value : 1952.8
+Average Temperature : 27.1 C
+Average Humidity    : 54.8 %
+
+-- Category Breakdown --
+Good      : 20
+Moderate  : 12
+Poor      : 3
+Hazardous : 17
+Total alerts triggered : 20
+
+-- Latest Reading --
+Timestamp   : 2026-06-27 14:31:53
+MQ135 Value : 405
+Temperature : 26.8 C
+Humidity    : 53.8 %
+Category    : Good
+Alert       : NO
+=======================================================
