@@ -93,17 +93,6 @@ This will:
 
 See `reports/air_quality_report.txt` after running `main.py` for a full summary report.
 
-## Screenshots
-
-See `images/` for the project's screenshot checklist:
-- Project folder structure
-- Circuit diagram
-- Terminal output of `main.py` (sensor readings)
-- Air quality alert output
-- Dashboard live view
-- CSV log
-- GitHub repository preview
-
 ## Future Improvements
 
 - Add multiple gas sensors (MQ2, PM2.5/PM10 particulate sensors)
